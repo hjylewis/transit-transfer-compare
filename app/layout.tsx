@@ -20,7 +20,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
-      <body className="mx-auto max-w-2xl px-4 pb-10 font-sans antialiased">
+      {/* Browser extensions (e.g. Grammarly) add attributes to <body> before hydration. */}
+      <body
+        suppressHydrationWarning
+        className="mx-auto max-w-2xl px-4 pb-10 font-sans antialiased"
+      >
         <Providers>{children}</Providers>
       </body>
     </html>
