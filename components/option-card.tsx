@@ -2,7 +2,7 @@
 
 import { clockTime, durationMin, minutesFrom } from "@/lib/format";
 import type { OptionPlan } from "@/lib/plan-types";
-import type { Connection } from "@/lib/transfer/compute";
+import type { Arrival, Connection } from "@/lib/transfer/compute";
 import { useNow } from "@/lib/use-now";
 
 export function OptionCard({
@@ -55,6 +55,8 @@ export function OptionCard({
                       <>
                         wait {durationMin(c.waitS)} ({clockTime(c.catch.time)})
                         {c.tight && " · tight"}
+                        {c.backups[0] &&
+                          ` · next ${gapAfter(c.catch, c.backups[0])} later`}
                       </>
                     ) : (
                       "no prediction yet"
@@ -107,8 +109,31 @@ function ConnectionDetails({ c, now }: { c: Connection; now: number }) {
               <span className="ml-1 text-amber-600">(delayed)</span>
             )}
           </dd>
+          <dt className="text-neutral-500">If missed</dt>
+          <dd>
+            {c.backups.length === 0 ? (
+              <span className="text-neutral-500">none predicted yet</span>
+            ) : (
+              c.backups.map((b, i) => (
+                <span key={`${b.vehicle}-${b.time}`}>
+                  {i > 0 && ", then "}
+                  <strong>{gapAfter(c.catch, b)}</strong> later (
+                  <time dateTime={new Date(b.time).toISOString()}>
+                    {clockTime(b.time)}
+                  </time>
+                  )
+                </span>
+              ))
+            )}
+          </dd>
         </>
       )}
     </dl>
   );
+}
+
+/** "+3 min": how long after the planned vehicle a backup arrives. */
+function gapAfter(planned: Arrival | null, backup: Arrival): string {
+  if (!planned) return "";
+  return `+${durationMin((backup.time - planned.time) / 1000)}`;
 }

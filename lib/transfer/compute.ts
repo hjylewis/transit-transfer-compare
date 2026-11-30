@@ -29,7 +29,12 @@ export type Connection = {
   catch: Arrival | null; // null = no qualifying prediction yet
   waitS: number | null;
   tight: boolean;
+  /** The next vehicles after `catch` at the same stop, i.e. what you'd get if you miss it. */
+  backups: Arrival[];
 };
+
+/** How many follow-up arrivals to report per connection. */
+export const BACKUP_COUNT = 2;
 
 export type OptionResult = {
   best: Connection | null;
@@ -99,6 +104,7 @@ export function evaluateOption(
         catch: null,
         waitS: null,
         tight: false,
+        backups: [],
       });
       continue;
     }
@@ -108,6 +114,9 @@ export function evaluateOption(
       catch: next,
       waitS,
       tight: waitS - opts.minBufferS < TIGHT_SLACK_S,
+      backups: arrivals
+        .filter((a) => a.time > next.time && a.vehicle !== next.vehicle)
+        .slice(0, BACKUP_COUNT),
     });
   }
 

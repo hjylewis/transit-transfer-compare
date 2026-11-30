@@ -78,6 +78,30 @@ describe("evaluateOption", () => {
     expect(r.best?.catch?.vehicle).toBe("next");
   });
 
+  it("lists the next vehicles after the one you catch as backups", () => {
+    const arrivals = new Map([
+      [
+        "t1",
+        [
+          arr(min(5), "too-close"), // inside buffer: never a backup
+          arr(min(23), "third"),
+          arr(min(10), "catch"),
+          arr(min(13), "second"),
+          arr(min(40), "fourth"),
+        ],
+      ],
+    ]);
+    const r = evaluateOption(candidates.slice(0, 1), arrivals, opts);
+    expect(r.best?.catch?.vehicle).toBe("catch");
+    expect(r.best?.backups.map((a) => a.vehicle)).toEqual(["second", "third"]);
+  });
+
+  it("has no backups when only one vehicle is predicted", () => {
+    const arrivals = new Map([["t1", [arr(min(10))]]]);
+    const r = evaluateOption(candidates.slice(0, 1), arrivals, opts);
+    expect(r.best?.backups).toEqual([]);
+  });
+
   it("flags tight connections", () => {
     // Ready ≈ 4.4 min; buffer 2 → earliest 6.4; arrive 6.8 → slack < 60s.
     const arrivals = new Map([["t1", [arr(min(6.8))]]]);

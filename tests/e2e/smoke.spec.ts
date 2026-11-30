@@ -42,6 +42,10 @@ const plan: PlanResponse = {
         catch: { time: min(10), vehicle: "8001", destination: "Irving Park" },
         waitS: 150,
         tight: false,
+        backups: [
+          { time: min(13), vehicle: "8002", destination: "Irving Park" },
+          { time: min(25), vehicle: "8003", destination: "Irving Park" },
+        ],
       },
       alternatives: [
         {
@@ -52,6 +56,7 @@ const plan: PlanResponse = {
           catch: null,
           waitS: null,
           tight: false,
+          backups: [],
         },
       ],
     },
@@ -72,6 +77,7 @@ const plan: PlanResponse = {
         },
         waitS: 150,
         tight: true,
+        backups: [],
       },
       alternatives: [],
     },
@@ -154,6 +160,9 @@ test("shows both transfer options side by side", async ({ page }) => {
   await expect(cards.nth(0)).toContainText("Ashland & Chicago");
   await expect(cards.nth(0)).toContainText("#8001 to Irving Park");
   await expect(cards.nth(1)).toContainText("B. Blue Line toward O'Hare");
+  await expect(cards.nth(0)).toContainText("+3 min later");
+  await expect(cards.nth(0)).toContainText("then +15 min later");
+  await expect(cards.nth(1)).toContainText("none predicted yet");
   await expect(cards.nth(1)).toContainText("tight");
   await expect(cards.nth(1)).toContainText("(scheduled)");
   await expect(page.getByText("Next stop: Damen")).toBeVisible();
