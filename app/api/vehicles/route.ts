@@ -2,10 +2,14 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { errorResponse } from "@/lib/api";
 import { getPatterns, getVehicles } from "@/lib/cta/bus";
+import { nextStopAlong } from "@/lib/cta/next-stop";
 import { getPositions } from "@/lib/cta/train";
 import type { VehicleChoice } from "@/lib/plan-types";
 import { unauthorized } from "@/lib/session";
 import { BusLeg, TrainLeg } from "@/lib/trip";
+
+/** Within ~1 block of the next stop counts as "approaching". */
+const APPROACHING_FT = 500;
 
 const Query = z.discriminatedUnion("mode", [BusLeg, TrainLeg]);
 
@@ -27,23 +31,35 @@ export async function GET(request: NextRequest) {
         getVehicles({ rt: leg.rt }),
         getPatterns(leg.rt),
       ]);
-      const dirByPid = new Map(patterns.map((p) => [p.pid, p.dir]));
+      const patternByPid = new Map(patterns.map((p) => [p.pid, p]));
       vehicles = all
-        .filter((v) => dirByPid.get(v.pid) === leg.dir)
-        .map((v) => ({
-          id: v.id,
-          lat: v.lat,
-          lon: v.lon,
-          destination: v.destination,
-          delayed: v.delayed,
-        }));
+        .filter((v) => patternByPid.get(v.pid)?.dir === leg.dir)
+        // Furthest along the route first, so the list reads in route order.
+        .sort((a, b) => (b.pdist ?? 0) - (a.pdist ?? 0))
+        .map((v) => {
+          const stops = patternByPid.get(v.pid)?.stops ?? [];
+          const next = nextStopAlong(stops, v.pdist);
+          return {
+            id: v.id,
+            lat: v.lat,
+            lon: v.lon,
+            destination: v.destination,
+            nextStop: next?.name ?? null,
+            approaching:
+              next?.pdist != null &&
+              v.pdist != null &&
+              next.pdist - v.pdist < APPROACHING_FT,
+            delayed: v.delayed,
+          };
+        });
     } else {
       vehicles = (await getPositions(leg.line, leg.trDr)).map((t) => ({
         id: t.id,
         lat: t.lat,
         lon: t.lon,
         destination: t.destination,
-        detail: `next: ${t.nextStop}`,
+        nextStop: t.nextStop,
+        approaching: t.approaching,
         delayed: t.delayed,
       }));
     }

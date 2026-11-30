@@ -88,11 +88,58 @@ test("redirects to login and blocks the API when signed out", async ({
   expect(res.status()).toBe(401);
 });
 
-test("shows both transfer options side by side", async ({ page }) => {
+async function signIn(page: import("@playwright/test").Page) {
   await page.goto("/login");
   await page.getByLabel("Passcode").fill("e2e-passcode");
   await page.getByRole("button", { name: "Unlock" }).click();
   await expect(page.getByRole("link", { name: "New trip" })).toBeVisible();
+}
+
+test("vehicle picker lists the stop each bus is approaching", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.evaluate(
+    (t) => localStorage.setItem("ttc:trips", JSON.stringify([t])),
+    trip,
+  );
+  await page.route("**/api/vehicles?**", (route) =>
+    route.fulfill({
+      json: {
+        vehicles: [
+          {
+            id: "1501",
+            lat: 41.896,
+            lon: -87.67,
+            destination: "Navy Pier",
+            nextStop: "Damen",
+            approaching: true,
+            delayed: false,
+          },
+          {
+            id: "1502",
+            lat: 41.896,
+            lon: -87.7,
+            destination: "Navy Pier",
+            nextStop: "Kedzie",
+            approaching: false,
+            delayed: true,
+          },
+        ],
+      },
+    }),
+  );
+
+  await page.goto("/trip/e2e");
+  await expect(page.getByText("Arriving at Damen")).toBeVisible();
+  await expect(page.getByText("Next: Kedzie")).toBeVisible();
+  await page.getByText("Next: Kedzie").click();
+  await page.getByRole("button", { name: "Track this bus" }).click();
+  await expect(page).toHaveURL(/\/trip\/e2e\?v=1502$/);
+});
+
+test("shows both transfer options side by side", async ({ page }) => {
+  await signIn(page);
 
   await page.evaluate(
     (t) => localStorage.setItem("ttc:trips", JSON.stringify([t])),

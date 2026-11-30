@@ -27,6 +27,9 @@ export type VehicleChoice = {
   lat: number;
   lon: number;
   destination: string;
-  detail?: string;
+  /** The stop it will reach next, if known. */
+  nextStop: string | null;
+  /** True when it is pulling into nextStop right now. */
+  approaching: boolean;
   delayed: boolean;
 };

@@ -79,10 +79,10 @@ export function VehiclePicker({
             No {nouns} running in that direction right now.
           </p>
         )}
-        <ul className="space-y-1">
+        <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
           {list.map((v) => (
             <li key={v.id}>
-              <label className="flex items-center gap-2">
+              <label className="flex items-center gap-3 py-2">
                 <input
                   type="radio"
                   name="vehicle"
@@ -91,16 +91,24 @@ export function VehiclePicker({
                   onChange={() => setSelected(v.id)}
                 />
                 <span>
-                  #{v.id} to {v.destination}
-                  {v.detail && (
-                    <span className="text-neutral-500"> · {v.detail}</span>
-                  )}
-                  {v.distance !== null && (
-                    <span className="text-neutral-500">
-                      {" "}
-                      · {(v.distance / 1000).toFixed(1)} km away
-                    </span>
-                  )}
+                  <span className="block">
+                    {v.nextStop ? (
+                      <>
+                        {v.approaching ? "Arriving at " : "Next: "}
+                        <strong>{v.nextStop}</strong>
+                      </>
+                    ) : (
+                      "Next stop unknown"
+                    )}
+                  </span>
+                  <span className="block text-sm text-neutral-500">
+                    #{v.id} to {v.destination}
+                    {v.distance !== null &&
+                      ` · ${(v.distance / 1000).toFixed(1)} km away`}
+                    {v.delayed && (
+                      <span className="text-amber-600"> · delayed</span>
+                    )}
+                  </span>
                 </span>
               </label>
             </li>

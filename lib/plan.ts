@@ -38,7 +38,7 @@ async function upcomingForBus(
 
   // Coordinates come from the vehicle's pattern, falling back to the route's stop list.
   const patterns = await getPatterns(leg.rt);
-  const coords = new Map(
+  const coords = new Map<string, { lat: number; lon: number }>(
     (patterns.find((p) => p.pid === vehicle.pid)?.stops ?? []).map((s) => [
       s.id,
       s,

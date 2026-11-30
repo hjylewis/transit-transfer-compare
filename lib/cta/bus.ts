@@ -134,6 +134,7 @@ const PatternPoint = z.object({
   typ: z.string(),
   stpid: z.coerce.string().optional(),
   stpnm: z.string().optional(),
+  pdist: z.coerce.number().optional(), // feet from pattern start
 });
 const Pattern = z.object({
   pid: z.coerce.string(),
@@ -165,6 +166,7 @@ async function getPatternsCached(rt: string) {
           name: pt.stpnm ?? "",
           lat: pt.lat,
           lon: pt.lon,
+          pdist: pt.pdist ?? null,
         })),
     }));
   });
@@ -182,6 +184,7 @@ const Vehicle = z.object({
   lon: z.coerce.number(),
   hdg: z.coerce.number().optional(),
   pid: z.coerce.string(),
+  pdist: z.coerce.number().optional(), // feet travelled along the pattern
   rt: z.string(),
   des: z.string(),
   dly: boolish,
@@ -199,6 +202,7 @@ export async function getVehicles(params: { rt: string } | { vid: string }) {
     lat: v.lat,
     lon: v.lon,
     pid: v.pid,
+    pdist: v.pdist ?? null,
     rt: v.rt,
     destination: v.des,
     delayed: v.dly,

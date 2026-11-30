@@ -96,6 +96,7 @@ const Train = z.object({
   destNm: z.string(),
   trDr: z.coerce.string(),
   nextStaNm: z.string(),
+  isApp: boolish, // approaching the next station
   lat: z.coerce.number(),
   lon: z.coerce.number(),
   isDly: boolish,
@@ -117,6 +118,7 @@ export async function getPositions(line: TrainLine, dir: TrainDir) {
       lon: t.lon,
       destination: t.destNm,
       nextStop: t.nextStaNm,
+      approaching: t.isApp,
       delayed: t.isDly,
     }));
 }
